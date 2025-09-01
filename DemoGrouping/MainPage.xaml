@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DemoGrouping.ViewModels"
+             x:Class="DemoGrouping.MainPage"
+             Title="Grouping Demo">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <vm:BoolToExpandTextConverter x:Key="BoolToExpandTextConverter" />
+
+            <DataTemplate x:Key="GroupTemplate">
+                <StackLayout Orientation="Horizontal" Padding="8" Spacing="8">
+                    <Label Text="👥" VerticalTextAlignment="Center" />
+                    <Label Text="{Binding Title}" VerticalTextAlignment="Center" />
+                    <Button Text="{Binding IsExpanded, Converter={StaticResource BoolToExpandTextConverter}}"
+                Command="{Binding Source={x:Reference Name=PageRoot}, Path=BindingContext.ToggleExpandCommand}"
+                CommandParameter="{Binding Id}" />
+                    <Button Text="Auflösen"
+                Command="{Binding Source={x:Reference Name=PageRoot}, Path=BindingContext.DissolveGroupCommand}"
+                CommandParameter="{Binding Id}" />
+                </StackLayout>
+            </DataTemplate>
+
+            <DataTemplate x:Key="LeafTemplate">
+                <Grid Padding="8" ColumnDefinitions="Auto,*,Auto">
+                    <CheckBox IsChecked="{Binding IsSelected}" />
+                    <Label Grid.Column="1" Text="{Binding Title}" VerticalTextAlignment="Center" />
+                    <Label Grid.Column="2" Text="•" VerticalTextAlignment="Center" />
+                </Grid>
+            </DataTemplate>
+
+            <!-- Der Selector wählt zwischen den beiden Templates -->
+            <vm:TypeTemplateSelector x:Key="TypeSelector"
+                             GroupTemplate="{StaticResource GroupTemplate}"
+                             LeafTemplate="{StaticResource LeafTemplate}" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    
+
+    <ContentPage.Content>
+        <StackLayout x:Name="PageRoot" Padding="12" Spacing="8">
+            <Button Text="Zu Gruppe zusammenfassen"
+      Command="{Binding GroupSelectedCommand}" />
+
+            <!-- HIER: ItemTemplate direkt auf den Selector setzen -->
+            <CollectionView ItemsSource="{Binding FlatView}" SelectionMode="None"
+              ItemTemplate="{StaticResource TypeSelector}" />
+        </StackLayout>
+    </ContentPage.Content>
+</ContentPage>
